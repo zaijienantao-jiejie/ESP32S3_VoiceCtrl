@@ -1,0 +1,14 @@
+stateDiagram-v2
+    direction TB
+    [*] --> SLEEP: 上电 / 断线重连
+    SLEEP: 休眠态：上行全开，VAD切段 → ASR → 匹配"小智"
+    PLAYING: 播报态：TTS下行，设备闭嘴，按键=打断
+    COLLECT: 对话态：缓冲音频，说过话后静音300ms自动判停
+    GRACE: 挽留态：播"你还在吗"，开2s应答窗
+    SLEEP --> PLAYING: 识别出唤醒词，播欢迎语
+    PLAYING --> COLLECT: 播完 / 被按键打断
+    COLLECT --> PLAYING: 判停 → ASR → LLM → TTS 播报回复
+    COLLECT --> PLAYING: 静音10s → 播挽留语
+    PLAYING --> GRACE: 挽留语播完，进入应答窗
+    GRACE --> COLLECT: 窗内有效应答 → 识别回复
+    GRACE --> SLEEP: 无人声 / 说"好的"确认退出

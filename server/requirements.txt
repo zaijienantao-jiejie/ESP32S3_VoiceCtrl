@@ -1,0 +1,15 @@
+websockets>=12.0
+loguru>=0.7.0
+pydantic>=2.0
+pydantic-settings>=2.0
+openai>=1.10.0
+silero-vad>=5.1            # 服务端VAD: 判停(静音800ms)+播报打断(人声300ms)
+edge-tts>=6.1.10           # TTS(TTS_TYPE=edge): 代码顶层import, 两种TTS模式都要装
+miniaudio>=1.59            # TTS: MP3→16k PCM解码(edge模式用), 代码顶层import, 必须装
+numpy>=1.24                # VAD: silero-vad 输入张量
+
+# 本地 ASR(FunASR) 模式才需要, 线上 Whisper 模式可注释掉
+funasr==1.2.7
+torch>=2.2.0
+torchaudio>=2.2.0
+modelscope>=1.20.0

@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant D as ESP32 设备
+    participant SM as 服务端状态机
+    participant AI as AI 能力层（ASR/LLM/TTS）
+    participant M as MCP 桥
+    participant B as 板端 mcp_server
+
+    Note over D,SM: 休眠态 SLEEP：设备持续上行环境音，服务端 VAD 切人声段
+    U->>D: 说"小智你好"
+    D->>SM: PCM 音频帧（60ms/帧）
+    SM->>AI: 人声段送 ASR 识别
+    AI-->>SM: 文本含"小智"，唤醒成功
+    SM->>D: tts start + 欢迎语 TTS 音频流 + 字幕
+    D-->>U: 播放欢迎语，屏幕出字幕（播完自动进入对话态 COLLECT）
+
+    Note over D,SM: 对话态 COLLECT：设备继续上行，服务端缓冲 + 判停 VAD
+    U->>D: 说"打开 LED 灯"
+    D->>SM: PCM 音频帧
+    Note right of SM: 说完静音 300ms → 判停
+    SM->>AI: 整段缓冲送 ASR
+    AI-->>SM: 识别文本"打开LED灯"，命中设备操作关键词
+    SM->>AI: 文本 + 工具表送 LLM（强制先调工具）
+    AI->>M: LLM 发起 tools/call：self.led_control(power=on)
+    M->>B: mcp 信令（JSON-RPC 2.0，走同一条 WebSocket）
+    B->>B: 执行 handler：LED 点亮
+    B-->>M: MCP reply："LED turned on"
+    M-->>AI: 工具真实结果回传 LLM
+    AI-->>D: 流式回复"好的，LED 已打开"：逐句 TTS 音频 + sentence_start 字幕
+    D-->>U: 边收边播，字幕逐句刷新
+    Note over D,SM: tts stop 后留在对话态可继续说；静置 10s → 挽留语 → 2s 应答窗 → 无人应答回休眠

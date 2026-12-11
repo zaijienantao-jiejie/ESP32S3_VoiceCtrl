@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    background: #ffffff; color: #1e293b; width: 1380px; padding: 24px 28px;
+  }
+  .wrap { width: 100%; }
+  .panel {
+    border: 2px solid; border-radius: 12px; padding: 14px 18px 18px;
+  }
+  .panel-title { font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 12px; }
+  .dev  { border-color: #e879f9; background: #fdf4ff; }
+  .srv  { border-color: #86efac; background: #f0fdf4; }
+  .layer { border: 1.5px solid; border-radius: 10px; padding: 10px 14px 14px; background: #ffffff; }
+  .layer-title { font-size: 13.5px; font-weight: 700; text-align: center; margin-bottom: 10px; }
+  .hw  { border-color: #22d3ee; background: #f0feff; }
+  .drv { border-color: #fb923c; background: #fff8f1; }
+  .app { border-color: #2dd4bf; background: #effdfa; }
+  .eng { border-color: #a78bfa; background: #faf8ff; }
+  .nodes { display: flex; gap: 12px; justify-content: center; align-items: stretch; flex-wrap: wrap; }
+  .node {
+    background: #ffffff; border: 1.5px solid #475569; border-radius: 8px;
+    padding: 8px 14px; text-align: center; min-width: 128px;
+    box-shadow: 1px 2px 0 rgba(15,23,42,.12); display: flex; flex-direction: column; justify-content: center;
+  }
+  .node b { font-size: 13.5px; display: block; margin-bottom: 3px; font-family: Consolas, "Microsoft YaHei", monospace; }
+  .node span { font-size: 12px; color: #475569; line-height: 1.45; }
+  .link { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 7px 0; }
+  .link .stem { display: flex; flex-direction: column; align-items: center; line-height: 1; color: #334155; font-size: 11px; }
+  .link .lbl {
+    font-size: 12.5px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px;
+    padding: 3px 14px; color: #334155;
+  }
+  .arr { font-size: 12px; color: #334155; letter-spacing: 2px; }
+  /* WebSocket 链路 */
+  .ws-link { display: flex; align-items: center; justify-content: center; gap: 0; padding: 10px 0; }
+  .ws-line { width: 2px; height: 30px; background: #0f172a; position: relative; }
+  .ws-line::before, .ws-line::after {
+    content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+    border-left: 5px solid transparent; border-right: 5px solid transparent;
+  }
+  .ws-line.top::before { top: -1px; border-bottom: 7px solid #0f172a; }
+  .ws-line.bot::before { bottom: -1px; border-top: 7px solid #0f172a; }
+  .ws-pill {
+    margin: 0 22px; font-size: 13px; font-weight: 600; text-align: center;
+    background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 999px; padding: 6px 22px;
+  }
+  .ws-pill small { display: block; font-weight: 400; font-size: 11.5px; color: #6b7280; margin-top: 2px; }
+  /* 服务端内部纵向流 */
+  .flow-row { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 2px 0; }
+  .vstem { width: 2px; height: 16px; background: #334155; margin: 0 auto; }
+  .box {
+    background: #ffffff; border: 1.5px solid #475569; border-radius: 8px;
+    padding: 9px 16px; text-align: center; box-shadow: 1px 2px 0 rgba(15,23,42,.12);
+  }
+  .box b { font-size: 14px; font-family: Consolas, "Microsoft YaHei", monospace; display: block; margin-bottom: 2px; }
+  .box span { font-size: 12px; color: #475569; }
+  .box.dashed { border-style: dashed; box-shadow: none; }
+  /* 底部：服务端 + 外部服务 两栏 */
+  .bottom { display: flex; gap: 18px; align-items: stretch; }
+  .bottom .srv { flex: 1 1 auto; }
+  .ext { flex: 0 0 250px; display: flex; flex-direction: column; justify-content: flex-end; gap: 26px; padding-bottom: 6px; }
+  .ext-title { font-size: 13px; font-weight: 700; text-align: center; color: #475569; margin-bottom: -14px; }
+  .ext-node {
+    border: 1.5px dashed #64748b; border-radius: 8px; background: #f8fafc;
+    padding: 8px 12px; text-align: center; font-size: 12.5px; font-weight: 600;
+    position: relative;
+  }
+  .ext-node span { display: block; font-weight: 400; font-size: 11.5px; color: #64748b; margin-top: 2px; }
+  .ext-node::before {
+    content: ""; position: absolute; left: -20px; top: 50%; width: 18px;
+    border-top: 1.5px dashed #94a3b8;
+  }
+  .ext-node small { position: absolute; left: -24px; top: 50%; transform: translate(-100%,-50%); font-size: 10.5px; color: #64748b; background: #f8fafc; padding: 1px 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ═══════════ 设备端 ═══════════ -->
+  <div class="panel dev">
+    <div class="panel-title">设备端 esp32_board（ESP32-S3 · ESP-IDF 5.5 · FreeRTOS）</div>
+
+    <div class="layer app">
+      <div class="layer-title">应用任务层 main/</div>
+      <div class="nodes">
+        <div class="node"><b>audio_pump_task</b><span>60ms/帧采音 · 上行闸门<br/>播报中按键 = 打断</span></div>
+        <div class="node"><b>speaker_task</b><span>TTS 环形缓冲<br/>（128KB PSRAM）→ 播放</span></div>
+        <div class="node"><b>lvgl_task</b><span>LCD 字幕渲染<br/>（过滤 Markdown/字形）</span></div>
+      </div>
+    </div>
+
+    <div class="link">
+      <span class="arr">▲</span><span class="lbl">任务调用驱动：采音 · 播放 · 字幕渲染 · 工具执行</span><span class="arr">▼</span>
+    </div>
+
+    <div class="layer drv">
+      <div class="layer-title">驱动 / 协议层 components/</div>
+      <div class="nodes">
+        <div class="node"><b>nocodec_audio</b><span>I2S 读写<br/>16k/16bit/mono 60ms 帧</span></div>
+        <div class="node"><b>wifi_manager</b><span>联网 · 断线事件</span></div>
+        <div class="node"><b>xiaozhi 协议 + WS 客户端</b><span>hello · tts · abort · mcp<br/>自动重连</span></div>
+        <div class="node"><b>mcp_server</b><span>工具表 · JSON-RPC 2.0<br/>self.led_control 等</span></div>
+      </div>
+    </div>
+
+    <div class="link">
+      <span class="arr">▲</span><span class="lbl">I2S 音频 · GPIO 按键/LED · LCD 刷写</span><span class="arr">▼</span>
+    </div>
+
+    <div class="layer hw">
+      <div class="layer-title">硬件层</div>
+      <div class="nodes">
+        <div class="node"><b>PDM 麦克风</b><span>DAT=42 / CLK=3</span></div>
+        <div class="node"><b>功放 + 喇叭</b><span>I2S：46/9/8</span></div>
+        <div class="node"><b>BOOT 按键</b><span>GPIO0 · 打断</span></div>
+        <div class="node"><b>ST7789 LCD</b><span>2.0 寸 · 字幕</span></div>
+        <div class="node"><b>板载 LED</b><span>被控对象</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ WebSocket 唯一链路 ═══════════ -->
+  <div class="ws-link">
+    <div class="ws-line top"></div>
+    <div class="ws-pill">WebSocket —— 两端唯一链路
+      <small>文本帧：JSON 信令（hello / tts / mcp / abort）｜ 二进制帧：PCM 音频（16kHz/16bit/mono，60ms/帧）</small>
+    </div>
+    <div class="ws-line bot"></div>
+  </div>
+
+  <!-- ═══════════ 服务端 + 外部服务 ═══════════ -->
+  <div class="bottom">
+    <div class="panel srv">
+      <div class="panel-title">服务端 xiaozhi_mini（Python 3.10+ · asyncio · websockets）</div>
+
+      <div class="flow-row">
+        <div class="box"><b>websocket_server</b><span>/xiaozhi/v1 接入 · HTTP 健康检查 · 每连接新建会话</span></div>
+      </div>
+      <div class="vstem"></div>
+      <div class="flow-row">
+        <div class="box"><b>ConnectionHandler 四态会话状态机</b><span>SLEEP 休眠 → COLLECT 对话 → PLAYING 播报 → GRACE 挽留（每条连接独立实例）</span></div>
+        <div class="box dashed"><b>config.py + .env</b><span>密钥 · 模型 · 阈值 · 话术</span></div>
+      </div>
+      <div class="vstem"></div>
+
+      <div class="layer eng">
+        <div class="layer-title">AI 能力层 core/（被状态机调度，均可经 .env 换供应商）</div>
+        <div class="nodes">
+          <div class="node"><b>Silero VAD</b><span>人声检测<br/>切句 · 判停</span></div>
+          <div class="node"><b>ASR 识别</b><span>FunASR 本地 /<br/>Whisper 线上</span></div>
+          <div class="node"><b>LLM 对话</b><span>OpenAI 兼容 · 流式<br/>多轮上下文 · 工具调用</span></div>
+          <div class="node"><b>TTS 合成</b><span>Edge-TTS / CosyVoice<br/>切句 · 逐句合成</span></div>
+          <div class="node"><b>MCP 桥</b><span>JSON-RPC 2.0<br/>initialize/list/call</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ext">
+      <div class="ext-title">外部 AI 资源</div>
+      <div class="ext-node"><small>本地</small>本地 SenseVoice 模型<span>首次联网自动下载（约 1GB）</span></div>
+      <div class="ext-node"><small>HTTPS</small>OpenAI 兼容大模型接口<span>DeepSeek / 通义千问等</span></div>
+      <div class="ext-node"><small>HTTPS</small>TTS 云服务<span>Edge-TTS（免 Key）/ 阿里百炼</span></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

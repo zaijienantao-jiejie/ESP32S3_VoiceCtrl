@@ -1,0 +1,16 @@
+CompileFlags:
+    CompilationDatabase: build
+    Add:
+      - -D__XTENSA__
+      - -D__xtensa__
+      - -DNO_ANSI_KEYWORDS
+      - -isystem
+      - D:/soft/Espressif/tools/xtensa-esp-elf/esp-14.2.0_20251107/xtensa-esp-elf/xtensa-esp-elf/include
+    Remove: [-f*, -m*, --param=*, -W*, -std=*]
+
+Diagnostics:
+    UnusedIncludes: None
+    Suppress:
+      - asm_expected_string
+      - redefinition_different_typedef
+      - typename_requires_specqual

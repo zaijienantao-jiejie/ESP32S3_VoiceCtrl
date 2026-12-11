@@ -1,0 +1,21 @@
+# 构建产物
+build/
+*.bin
+*.elf
+*.map
+managed_components/
+sdkconfig.old
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.env
+server/models/
+.lock/
+
+# 编辑器与系统文件
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
